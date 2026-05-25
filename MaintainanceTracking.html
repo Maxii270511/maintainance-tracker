@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aviation Maintenance Tracker</title>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --secondary: #2563eb;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #334155;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            flex: 1;
+            width: 100%;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h1 {
+            font-size: 24px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .aircraft-selector-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Grid Layout */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+            background: var(--bg);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--secondary);
+        }
+
+        .btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-danger {
+            background: #b91c1c;
+        }
+        .btn-danger:hover {
+            background: #991b1b;
+        }
+
+        /* Status & Tables */
+        .aircraft-badge {
+            background: var(--primary);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ac-reg {
+            font-size: 22px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            margin-top: 10px;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        th {
+            background-color: var(--bg);
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        /* Status Badges */
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .badge-ok { background: #d1fae5; color: var(--success); }
+        .badge-soon { background: #fef3c7; color: var(--warning); }
+        .badge-overdue { background: #fee2e2; color: var(--danger); }
+        
+        .ad-tag {
+            color: var(--danger);
+            font-weight: bold;
+            margin-right: 5px;
+        }
+
+        /* Danger Zone Section */
+        .danger-zone {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px dashed var(--border);
+        }
+        .danger-zone h3 {
+            font-size: 14px;
+            color: var(--danger);
+            margin-bottom: 10px;
+        }
+
+        /* Footer & Impressum */
+        footer {
+            margin-top: 50px;
+            border-top: 1px solid var(--border);
+            padding: 20px 0;
+            font-size: 12px;
+            color: var(--text-light);
+            background-color: #ffffff;
+            width: 100%;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        footer h3 {
+            font-size: 14px;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Aviation Maintenance Tracker</h1>
+        <div class="aircraft-selector-wrapper">
+            <label for="aircraft-selector" style="font-weight: 600; font-size: 14px;">Luftfahrzeug wählen:</label>
+            <select id="aircraft-selector" class="form-control" style="width: auto; display: inline-block;" onchange="switchAircraft()">
+                <!-- Wird dynamisch geladen -->
+            </select>
+        </div>
+    </header>
+
+    <div class="grid">
+        <!-- Linker Bereich: Steuerung & Aircraft Info -->
+        <div class="left-col">
+            <div class="aircraft-badge">
+                <div>
+                    <div class="ac-reg" id="display-reg">-</div>
+                    <div style="font-size: 12px; opacity: 0.8;" id="display-type">-</div>
+                </div>
+                <div style="text-align: right;">
+                    <div style="font-size: 24px; font-weight: bold;" id="display-hours">- FH</div>
+                    <div style="font-size: 12px; opacity: 0.8;" id="display-cycles">- Zyklen</div>
+                </div>
+            </div>
+
+            <!-- Update Stunden Form -->
+            <div class="card">
+                <h2>⏱️ Flugstunden aktualisieren</h2>
+                <div class="form-group">
+                    <label for="new-hours">Neue Gesamtstunden (FH)</label>
+                    <input type="number" step="0.1" id="new-hours" class="form-control" placeholder="z.B. 2455.5">
+                </div>
+                <div class="form-group">
+                    <label for="add-cycles">Zusätzliche Landungen / Zyklen</label>
+                    <input type="number" id="add-cycles" class="form-control" placeholder="z.B. 3" value="1">
+                </div>
+                <button class="btn" onclick="updateAircraftHours()">Stunden schreiben</button>
+            </div>
+
+            <!-- Neues Flugzeug Form -->
+            <div class="card">
+                <h2>➕ Neues Luftfahrzeug hinzufügen</h2>
+                <div class="form-group">
+                    <label for="new-reg">Kennzeichen (Registration)</label>
+                    <input type="text" id="new-reg" class="form-control" placeholder="z.B. D-EXXX">
+                </div>
+                <div class="form-group">
+                    <label for="new-type">Flugzeugtyp (Model)</label>
+                    <input type="text" id="new-type" class="form-control" placeholder="z.B. Piper PA-28">
+                </div>
+                <div class="form-group">
+                    <label for="new-init-hours">Aktuelle Stunden (FH)</label>
+                    <input type="number" step="0.1" id="new-init-hours" class="form-control" placeholder="0.0">
+                </div>
+                <div class="form-group">
+                    <label for="new-init-cycles">Aktuelle Zyklen / Landungen</label>
+                    <input type="number" id="new-init-cycles" class="form-control" placeholder="0" value="0">
+                </div>
+                <button class="btn" style="background: #0284c7;" onclick="addNewAircraft()">Flugzeug anlegen</button>
+
+                <!-- Versteckte "Danger Zone" zum Löschen ganz unten in dieser Karte -->
+                <div class="danger-zone">
+                    <h3>⚠️ Gefahrenzone</h3>
+                    <button class="btn btn-danger" style="padding: 6px 10px; font-size: 12px; width: auto;" onclick="deleteCurrentAircraft()">
+                        Flugzeug aus Datenbank löschen
+                    </button>
+                </div>
+            </div>
+
+            <!-- Neuer Task Form -->
+            <div class="card">
+                <h2>🔧 Spezifischen Task / LTB anlegen</h2>
+                <div class="form-group">
+                    <label for="task-name">Name des Tasks / AD-Nummer</label>
+                    <input type="text" id="task-name" class="form-control" placeholder="z.B. Magnetos 500h...">
+                </div>
+                <div class="form-group">
+                    <label for="task-hours">Intervall (Stunden) <span style="font-weight:normal; color:var(--text-light);">(optional)</span></label>
+                    <input type="number" id="task-hours" class="form-control" placeholder="z.B. 500">
+                </div>
+                <div class="form-group">
+                    <label for="task-days">Intervall (Tage) <span style="font-weight:normal; color:var(--text-light);">(optional)</span></label>
+                    <input type="number" id="task-days" class="form-control" placeholder="z.B. 730">
+                </div>
+                <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-top: 10px;">
+                    <input type="checkbox" id="task-is-ad" style="width: 18px; height: 18px;">
+                    <label for="task-is-ad" style="margin-bottom: 0;">Es handelt sich um eine AD / LTB</label>
+                </div>
+                <button class="btn" style="margin-top: 15px; background: #475569;" onclick="addNewTask()">Task</button>
+            </div>
+        </div>
+
+        <!-- Rechter Bereich: Die Status-Tabelle -->
+        <div class="right-col">
+            <div class="card">
+                <h2>📋 Instandhaltungs-Status & Fristen</h2>
+                <p style="font-size: 13px; color: var(--text-light); margin-bottom: 15px;">
+                    💡 <em>Hinweis: Neu erstellte globale Tasks starten im Status 'OVERDUE'. Klicke auf <strong>Sign-off</strong>, um einzutragen, wann sie zuletzt erledigt wurden.</em>
+                </p>
+                <table id="maintenance-table">
+                    <thead>
+                        <tr>
+                            <th>Task / AD</th>
+                            <th>Verbleibend (FH)</th>
+                            <th>Verbleibend (Zeit)</th>
+                            <th>Status</th>
+                            <th>Aktion</th>
+                        </tr>
+                    </thead>
+                    <tbody id="maintenance-tbody">
+                        <!-- Wird dynamisch per JS befüllt -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="footer-content">
+        <div>
+<h3>Impressum</h3>
+<p><strong>Diensteanbieter &amp; Verantwortlich für den Inhalt:</strong></p>
+<p>Maximilian André Baron</p>
+<p>Görlitzer Straße 11a</p>
+<p>DE-65239 Hochheim am Main</p>
+<br>
+<p><strong>Kontakt:</strong></p>
+<p>E-Mail: baronaviation@gmx.net</p>
+<p>Telefon: +49 1575 0418894</p>
+<br>
+<p><strong>Gemeinnützigkeit &amp; Unentgeltlichkeit:</strong></p>
+<p>Dieses Software-Projekt wird vollkommen unentgeltlich und ohne jegliche Absicht zur Gewinnerzielung bereitgestellt. Wir nehmen kein Geld, keine Spenden und keine Mitgliedsbeiträge an. Es handelt sich um eine reine Non-Profit-Initiative von Piloten für die General Aviation Community, um die Sicherheit und Übersicht bei der Flugzeugwartung zu unterstützen.</p>
+<br>
+<p><strong>Haftungsausschluss (Disclaimer):</strong></p>
+<p>Die Inhalte dieser Anwendung wurden mit größter Sorgfalt erstellt. Da das Tracking jedoch vollständig lokal in Ihrem Browser stattfindet und mathematischen Berechnungen unterliegt, übernehmen wir keine Gewähr für die Richtigkeit, Vollständigkeit und Aktualität der bereitgestellten Fristen. Diese Software dient rein privaten Trackingzwecken und Informationszwecken. Für die gesetzlich vorgeschriebene Lufttüchtigkeitsüberwachung (CAMO) sind ausschließlich die offiziellen Borddokumente (Bordbuch) des Luftfahrzeugs und die gesetzlichen Vorgaben der zuständigen Luftfahrtbehörden maßgeblich.</p>        </div>
+    </div>
+</footer>
+
+<script>
+    const GLOBAL_DEFAULT_TASKS = [
+        { name: "100h Inspection", interval_hours: 100, interval_days: null, is_ad: false },
+        { name: "Annual Inspection", interval_hours: null, interval_days: 365, is_ad: false },
+        { name: "ELT Battery Replacement", interval_hours: null, interval_days: 730, is_ad: false },
+        { name: "Transponder / Altimeter Test", interval_hours: null, interval_days: 730, is_ad: false }
+    ];
+
+    let state = JSON.parse(localStorage.getItem('open_aviation_tracker')) || {
+        currentAircraftReg: "D-EBAR",
+        aircrafts: {
+            "D-EBAR": { registration: "D-EBAR", type: "Cessna 172", current_hours: 2450.5, current_cycles: 1200 }
+        },
+        tasks: {
+            "D-EBAR": [
+                { id: 1, name: "100h Inspection", interval_hours: 100, interval_days: null, last_hours: 2400, last_date: "2026-01-10", is_ad: false },
+                { id: 2, name: "Annual Inspection", interval_hours: null, interval_days: 365, last_hours: 2350, last_date: "2025-07-15", is_ad: false },
+                { id: 3, name: "ELT Battery Replacement", interval_hours: null, interval_days: 730, last_hours: 2300, last_date: "2024-10-12", is_ad: false },
+                { id: 4, name: "Transponder / Altimeter Test", interval_hours: null, interval_days: 730, last_hours: 2300, last_date: "2024-10-12", is_ad: false }
+            ]
+        }
+    };
+
+    function saveToStorage() {
+        localStorage.setItem('open_aviation_tracker', JSON.stringify(state));
+        render();
+    }
+
+    function switchAircraft() {
+        const selector = document.getElementById('aircraft-selector');
+        state.currentAircraftReg = selector.value;
+        saveToStorage();
+    }
+
+    function addNewAircraft() {
+        const reg = document.getElementById('new-reg').value.trim().toUpperCase();
+        const type = document.getElementById('new-type').value.trim();
+        const hours = parseFloat(document.getElementById('new-init-hours').value) || 0;
+        const cycles = parseInt(document.getElementById('new-init-cycles').value) || 0;
+
+        if (!reg || !type) { alert("Bitte Kennzeichen und Typ ausfüllen!"); return; }
+        if (state.aircrafts[reg]) { alert("Dieses Kennzeichen existiert bereits!"); return; }
+
+        state.aircrafts[reg] = { registration: reg, type: type, current_hours: hours, current_cycles: cycles };
+        
+        state.tasks[reg] = GLOBAL_DEFAULT_TASKS.map((task, index) => {
+            return {
+                id: Date.now() + index,
+                name: task.name,
+                interval_hours: task.interval_hours,
+                interval_days: task.interval_days,
+                last_hours: 0, 
+                last_date: "1970-01-01", 
+                is_ad: task.is_ad
+            };
+        });
+
+        state.currentAircraftReg = reg;
+
+        document.getElementById('new-reg').value = '';
+        document.getElementById('new-type').value = '';
+        document.getElementById('new-init-hours').value = '';
+        document.getElementById('new-init-cycles').value = '0';
+
+        saveToStorage();
+    }
+
+    function deleteCurrentAircraft() {
+        const activeReg = state.currentAircraftReg;
+        if (!activeReg) return;
+
+        // Sicherheitsmaßnahme: Kennzeichen abfragen
+        const confirmationInput = prompt(`ACHTUNG: Du löschst das Flugzeug ${activeReg} und ALLE zugehörigen Wartungsdaten unwiderruflich.\n\nBitte tippe zur Bestätigung das Kennzeichen (${activeReg}) hier ein:`);
+        
+        if (confirmationInput === activeReg) {
+            delete state.aircrafts[activeReg];
+            delete state.tasks[activeReg];
+
+            const remainingRegs = Object.keys(state.aircrafts);
+            if (remainingRegs.length > 0) {
+                state.currentAircraftReg = remainingRegs[0];
+            } else {
+                state.currentAircraftReg = "";
+            }
+
+            saveToStorage();
+            alert("Flugzeug erfolgreich gelöscht.");
+        } else {
+            alert("Löschvorgang abgebrochen. Das eingegebene Kennzeichen stimmte nicht überein.");
+        }
+    }
+
+    function updateAircraftHours() {
+        const activeReg = state.currentAircraftReg;
+        if(!activeReg || !state.aircrafts[activeReg]) return;
+
+        const newHoursInput = document.getElementById('new-hours').value;
+        const addCyclesInput = document.getElementById('add-cycles').value;
+
+        if(newHoursInput) state.aircrafts[activeReg].current_hours = parseFloat(newHoursInput);
+        if(addCyclesInput) state.aircrafts[activeReg].current_cycles += parseInt(addCyclesInput);
+
+        document.getElementById('new-hours').value = '';
+        saveToStorage();
+    }
+
+    function addNewTask() {
+        const activeReg = state.currentAircraftReg;
+        if(!activeReg) return;
+
+        const name = document.getElementById('task-name').value.trim();
+        const hours = document.getElementById('task-hours').value;
+        const days = document.getElementById('task-days').value;
+        const isAd = document.getElementById('task-is-ad').checked;
+
+        if(!name) { alert("Bitte einen Namen angeben!"); return; }
+
+        const newTask = {
+            id: Date.now(),
+            name: name,
+            interval_hours: hours ? parseFloat(hours) : null,
+            interval_days: days ? parseInt(days) : null,
+            last_hours: state.aircrafts[activeReg].current_hours,
+            last_date: new Date().toISOString().split('T')[0],
+            is_ad: isAd
+        };
+
+        state.tasks[activeReg].push(newTask);
+        
+        document.getElementById('task-name').value = '';
+        document.getElementById('task-hours').value = '';
+        document.getElementById('task-days').value = '';
+        document.getElementById('task-is-ad').checked = false;
+
+        saveToStorage();
+    }
+
+    function completeTask(id) {
+        const activeReg = state.currentAircraftReg;
+        const task = state.tasks[activeReg].find(t => t.id === id);
+        if(task) {
+            task.last_hours = state.aircrafts[activeReg].current_hours;
+            task.last_date = new Date().toISOString().split('T')[0];
+            saveToStorage();
+        }
+    }
+
+    function render() {
+        const selector = document.getElementById('aircraft-selector');
+        selector.innerHTML = '';
+        
+        Object.keys(state.aircrafts).forEach(reg => {
+            const option = document.createElement('option');
+            option.value = reg;
+            option.innerText = reg;
+            if(reg === state.currentAircraftReg) option.selected = true;
+            selector.appendChild(option);
+        });
+
+        const activeReg = state.currentAircraftReg;
+        const activeAircraft = state.aircrafts[activeReg];
+
+        if(!activeAircraft) {
+            document.getElementById('display-reg').innerText = "KEIN LFZ";
+            document.getElementById('display-type').innerText = "Bitte anlegen";
+            document.getElementById('display-hours').innerText = "- FH";
+            document.getElementById('display-cycles').innerText = "- Zyklen";
+            document.getElementById('maintenance-tbody').innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-light);">Bitte erstelle ein neues Luftfahrzeug, um zu starten.</td></tr>`;
+            return;
+        }
+
+        document.getElementById('display-reg').innerText = activeAircraft.registration;
+        document.getElementById('display-type').innerText = activeAircraft.type;
+        document.getElementById('display-hours').innerText = activeAircraft.current_hours.toFixed(1) + " FH";
+        document.getElementById('display-cycles').innerText = activeAircraft.current_cycles + " Zyklen";
+
+        const tbody = document.getElementById('maintenance-tbody');
+        tbody.innerHTML = '';
+
+        const today = new Date();
+        const currentTasks = state.tasks[activeReg] || [];
+
+        currentTasks.forEach(task => {
+            let remHoursStr = "N/A";
+            let remDaysStr = "N/A";
+            let status = "OK";
+            let statusClass = "badge-ok";
+
+            if(task.interval_hours) {
+                let dueHours = task.last_hours + task.interval_hours;
+                let remHours = dueHours - activeAircraft.current_hours;
+                remHoursStr = remHours.toFixed(1) + " FH";
+                if(remHours <= 0) status = "OVERDUE";
+                else if(remHours <= 10 && status !== "OVERDUE") status = "DUE SOON";
+            }
+
+            if(task.interval_days) {
+                let lastDateObj = new Date(task.last_date);
+                let dueDate = new Date(lastDateObj.getTime() + (task.interval_days * 24 * 60 * 60 * 1000));
+                let remDays = Math.ceil((dueDate - today) / (1000 * 60 * 60 * 24));
+                
+                if (task.last_date === "1970-01-01") {
+                    remDaysStr = "Überfällig";
+                } else {
+                    remDaysStr = remDays + " Tage";
+                }
+
+                if(remDays <= 0) status = "OVERDUE";
+                else if(remDays <= 30 && status !== "OVERDUE") status = "DUE SOON";
+            }
+
+            if(status === "OVERDUE") statusClass = "badge-overdue";
+            if(status === "DUE SOON") statusClass = "badge-soon";
+
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>
+                    ${task.is_ad ? '<span class="ad-tag">⚠️ AD</span>' : ''}
+                    <strong>${task.name}</strong>
+                </td>
+                <td>${remHoursStr}</td>
+                <td>${remDaysStr}</td>
+                <td><span class="badge ${statusClass}">${status}</span></td>
+                <td>
+                    <button class="btn" style="padding: 6px 12px; font-size: 12px; background:#10b981;" onclick="completeTask(${task.id})">Sign-off</button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    render();
+</script>
+
+</body>
+</html>
